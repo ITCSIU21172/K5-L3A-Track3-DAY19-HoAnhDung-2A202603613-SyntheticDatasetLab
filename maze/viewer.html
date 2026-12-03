@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mê cung · Lab 19</title>
+  <!-- LAB_STYLE -->
+</head>
+<body>
+  <main>
+    <header class="page-head">
+      <div><p class="lab">LAB 19</p><h1>Mê cung</h1><p id="source"></p></div>
+      <dl class="metrics" id="metrics"></dl>
+    </header>
+    <div class="layout">
+      <section class="panel board-panel" aria-labelledby="board-title">
+        <h2 id="board-title">Bản đồ</h2>
+        <div id="board" class="board" role="img"></div>
+        <ul class="legend">
+          <li><i class="start"></i>Bắt đầu</li><li><i class="goal"></i>Đích</li>
+          <li><i class="wall"></i>Tường</li><li><i class="trail"></i>Đường đi</li>
+          <li><i class="blocked"></i>Bước bị chặn</li>
+        </ul>
+      </section>
+      <section class="panel detail" aria-labelledby="details-title">
+        <h2 id="details-title">Kết quả từng lượt</h2>
+        <label for="attempt">Chọn lượt</label>
+        <select id="attempt"></select>
+        <div class="verdict" aria-live="polite">
+          <strong id="status"></strong><p id="reason"></p>
+        </div>
+        <label for="step">Bước <output id="step-number" for="step"></output></label>
+        <input type="range" id="step" min="0" value="0">
+        <h3>Đầu ra</h3>
+        <pre id="output"></pre>
+        <pre id="options" aria-label="Các đường đi cho trước" hidden></pre>
+      </section>
+    </div>
+  </main>
+  <!-- LAB_PAYLOAD -->
+</body>
+</html>

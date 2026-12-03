@@ -1,0 +1,16 @@
+{
+  "source": "ollama",
+  "model": "qwen2.5:0.5b",
+  "mode": "choices",
+  "temperature": 0.65,
+  "startSeed": 1,
+  "requestedTasks": 10,
+  "requestedAttemptsPerTask": 3,
+  "tasks": 10,
+  "mixedTasks": 3,
+  "attempts": 30,
+  "pass": 4,
+  "fail": 26,
+  "errors": 0,
+  "passRate": 0.13333333333333333
+}

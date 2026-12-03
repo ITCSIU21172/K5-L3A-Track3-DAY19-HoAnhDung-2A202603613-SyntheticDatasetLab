@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mê cung · Lab 19</title>
+  <style>:root {
+  color-scheme: dark;
+  --background: #101722;
+  --panel: #192332;
+  --line: #35455b;
+  --ink: #eff5ff;
+  --muted: #acbad0;
+  --mint: #8cf0c5;
+  --pink: #ff9ba5;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--ink); }
+main { max-width: 67rem; margin: auto; padding: clamp(1rem, 4vw, 3.5rem); }
+.page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.2rem; margin-bottom: 1.5rem; }
+.lab { font-size: .875rem; letter-spacing: .16em; font-weight: 700; color: var(--mint); }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(2.4rem, 7vw, 4.4rem); line-height: 1.05; }
+#source { margin-top: .65rem; color: var(--muted); }
+.metrics { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; }
+.metrics div { min-width: 4.5rem; padding: .45rem .65rem; background: var(--panel); border: 1px solid var(--line); border-radius: .55rem; }
+.metrics dt { color: var(--muted); font-size: .875rem; }
+.metrics dd { margin: 0; font-size: 1.25rem; font-weight: 700; }
+.layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1rem; align-items: start; }
+.panel { min-width: 0; border: 1px solid var(--line); border-radius: 1rem; padding: clamp(1rem, 3vw, 1.5rem); background: var(--panel); }
+h2 { margin-bottom: 1rem; font-size: 1.15rem; }
+.board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(.25rem, 1vw, .55rem); }
+.cell { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: .45rem; background: #2e425c; font-weight: 750; }
+.wall { background: #0c121d; }
+.trail { background: #4d94db; color: #0b1b2b; }
+.start { background: #a9c9ff; color: #112343; }
+.goal { background: var(--mint); color: #0c3027; }
+.blocked { background: var(--pink); color: #3b1420; }
+.current::after { content: ""; position: absolute; inset: .2rem; border: 2px solid currentColor; border-radius: .3rem; }
+.legend { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .4rem .9rem; color: var(--muted); font-size: .875rem; }
+.legend li { display: flex; align-items: center; gap: .35rem; }
+.legend i { width: .8rem; height: .8rem; border-radius: .2rem; }
+label { display: block; margin: 0 0 .3rem; color: var(--muted); }
+select { width: 100%; border: 1px solid var(--line); border-radius: .45rem; padding: .6rem .75rem; color: var(--ink); background: #111b2a; font: inherit; }
+.verdict { margin: 1rem 0; padding: .75rem; background: #111b2a; border-radius: .55rem; overflow-wrap: anywhere; }
+.verdict p { margin-top: .25rem; }
+.pass { color: var(--mint); }
+.fail, .error { color: var(--pink); }
+input[type=range] { width: 100%; accent-color: var(--mint); margin: .05rem 0 1rem; }
+h3 { font-size: .9rem; }
+pre { margin: .35rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 10rem; overflow: auto; background: #111b2a; border-radius: .5rem; padding: .65rem; }
+@media (max-width: 44rem) { .layout { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <main>
+    <header class="page-head">
+      <div><p class="lab">LAB 19</p><h1>Mê cung</h1><p id="source"></p></div>
+      <dl class="metrics" id="metrics"></dl>
+    </header>
+    <div class="layout">
+      <section class="panel board-panel" aria-labelledby="board-title">
+        <h2 id="board-title">Bản đồ</h2>
+        <div id="board" class="board" role="img"></div>
+        <ul class="legend">
+          <li><i class="start"></i>Bắt đầu</li><li><i class="goal"></i>Đích</li>
+          <li><i class="wall"></i>Tường</li><li><i class="trail"></i>Đường đi</li>
+          <li><i class="blocked"></i>Bước bị chặn</li>
+        </ul>
+      </section>
+      <section class="panel detail" aria-labelledby="details-title">
+        <h2 id="details-title">Kết quả từng lượt</h2>
+        <label for="attempt">Chọn lượt</label>
+        <select id="attempt"></select>
+        <div class="verdict" aria-live="polite">
+          <strong id="status"></strong><p id="reason"></p>
+        </div>
+        <label for="step">Bước <output id="step-number" for="step"></output></label>
+        <input type="range" id="step" min="0" value="0">
+        <h3>Đầu ra</h3>
+        <pre id="output"></pre>
+      </section>
+    </div>
+  </main>
+  <script id="lab-data" type="application/json">{"source":"ollama","model":"qwen2.5:0.5b","temperature":0.65,"startSeed":1,"requestedTasks":10,"requestedAttemptsPerTask":3,"records":[{"task":{"id":"maze-1","seed":1,"board":["..#..","S.#.G",".....",".....",".##.#"],"start":[1,0],"goal":[1,4],"maxMoves":20},"attempt":1,"samplingSeed":1010,"output":"UUDRR","verdict":{"status":"FAIL","reason":"outside","trace":[[1,0],[0,0]],"blocked":[-1,0],"step":2}},{"task":{"id":"maze-1","seed":1,"board":["..#..","S.#.G",".....",".....",".##.#"],"start":[1,0],"goal":[1,4],"maxMoves":20},"attempt":2,"samplingSeed":1011,"output":"UDLRG","verdict":{"status":"FAIL","reason":"format","trace":[[1,0]]}},{"task":{"id":"maze-1","seed":1,"board":["..#..","S.#.G",".....",".....",".##.#"],"start":[1,0],"goal":[1,4],"maxMoves":20},"attempt":3,"samplingSeed":1012,"output":"UDLRGR","verdict":{"status":"FAIL","reason":"format","trace":[[1,0]]}},{"task":{"id":"maze-2","seed":2,"board":["G....","#S#..","....#","####.","....."],"start":[1,1],"goal":[0,0],"maxMoves":20},"attempt":1,"samplingSeed":2019,"output":"UDLRRDDLRDUUUDRLDRRDUUDLRDCRLDRLRDCRLRDUUDLRDCRLDRLRDCRLRDUUDLRDCRLDRLRDCRLRDUUDLRDCRL","verdict":{"status":"FAIL","reason":"format","trace":[[1,1]]}},{"task":{"id":"maze-2","seed":2,"board":["G....","#S#..","....#","####.","....."],"start":[1,1],"goal":[0,0],"maxMoves":20},"attempt":2,"samplingSeed":2020,"output":"UDLRDR DULRDR RDFDRL ULRDR RDFDRL DULRDR RDFDRL ULRDR RDFDRL DULRDR RDFDRL RDFDRL RDFDRL RDFDRL RDFDRL RDFDRL","verdict":{"status":"FAIL","reason":"format","trace":[[1,1]]}},{"task":{"id":"maze-2","seed":2,"board":["G....","#S#..","....#","####.","....."],"start":[1,1],"goal":[0,0],"maxMoves":20},"attempt":3,"samplingSeed":2021,"output":"UUDRUDUUDRUDUUDRUDUUDRUDUUDRUDUUDRUDUUDRUDUUDRUDUUDRUDUUDRUDUUDRUDUUDRUD","verdict":{"status":"FAIL","reason":"limit","trace":[[1,1]]}},{"task":{"id":"maze-3","seed":3,"board":[".#...","..S..","..###","G....","....."],"start":[1,2],"goal":[3,0],"maxMoves":20},"attempt":1,"samplingSeed":3028,"output":"UUDUDUUUDDU###G....","verdict":{"status":"FAIL","reason":"format","trace":[[1,2]]}},{"task":{"id":"maze-3","seed":3,"board":[".#...","..S..","..###","G....","....."],"start":[1,2],"goal":[3,0],"maxMoves":20},"attempt":2,"samplingSeed":3029,"output":"UDRDDUUDRDDUUDRDDUUDRDDUUDRDDUUDRDDUUDRDDUUDRDDUUDRDDUUDRDDUUDRDDUUDRDDUUDRDDUUDRDDUUDRDDUUDRDDU","verdict":{"status":"FAIL","reason":"limit","trace":[[1,2]]}},{"task":{"id":"maze-3","seed":3,"board":[".#...","..S..","..###","G....","....."],"start":[1,2],"goal":[3,0],"maxMoves":20},"attempt":3,"samplingSeed":3030,"output":"UDRRRDDUUUDRRDDULLULLUUUDRLDUUDRLDDRRRLRLRRRLUUUDRLDUUDRLDDULLULLULLRDUUDRLRLRLRRRLUUUDRLDUUDRLDDULLULL","verdict":{"status":"FAIL","reason":"limit","trace":[[1,2]]}},{"task":{"id":"maze-4","seed":4,"board":["....#","....#",".....","G....",".S#.."],"start":[4,1],"goal":[3,0],"maxMoves":20},"attempt":1,"samplingSeed":4037,"output":"...D...\n..R...\n...U...\n....#\n....#\n.S#..","verdict":{"status":"FAIL","reason":"format","trace":[[4,1]]}},{"task":{"id":"maze-4","seed":4,"board":["....#","....#",".....","G....",".S#.."],"start":[4,1],"goal":[3,0],"maxMoves":20},"attempt":2,"samplingSeed":4038,"output":"UDLRG...","verdict":{"status":"FAIL","reason":"format","trace":[[4,1]]}},{"task":{"id":"maze-4","seed":4,"board":["....#","....#",".....","G....",".S#.."],"start":[4,1],"goal":[3,0],"maxMoves":20},"attempt":3,"samplingSeed":4039,"output":"UDRRRDDUDDRRLRDUUDRRLRLDUUDRRLRUURRUURRDUUDRRLRUURRUURRDUUDRRLRLRDUUDRRLRLRLDUUDRRLRL","verdict":{"status":"FAIL","reason":"limit","trace":[[4,1]]}},{"task":{"id":"maze-5","seed":5,"board":[".....","#..S.","....#",".#...","..G.#"],"start":[1,3],"goal":[4,2],"maxMoves":20},"attempt":1,"samplingSeed":5046,"output":"UDRRR.","verdict":{"status":"FAIL","reason":"format","trace":[[1,3]]}},{"task":{"id":"maze-5","seed":5,"board":[".....","#..S.","....#",".#...","..G.#"],"start":[1,3],"goal":[4,2],"maxMoves":20},"attempt":2,"samplingSeed":5047,"output":"UDRDRDRRUGCUDRDUUDUDRDRDUUDRDCGDCGDCGDCGDCGDCGDCGDCGDCGDCGDCGDCGDCGDCGDCGDCG","verdict":{"status":"FAIL","reason":"format","trace":[[1,3]]}},{"task":{"id":"maze-5","seed":5,"board":[".....","#..S.","....#",".#...","..G.#"],"start":[1,3],"goal":[4,2],"maxMoves":20},"attempt":3,"samplingSeed":5048,"output":"UDRLGR.","verdict":{"status":"FAIL","reason":"format","trace":[[1,3]]}},{"task":{"id":"maze-6","seed":6,"board":[".....","....S",".#.G.","##.#.","...#."],"start":[1,4],"goal":[2,3],"maxMoves":20},"attempt":1,"samplingSeed":6055,"output":"UDRLDUDRLDURLDRLDUUDRLDLDURLDRLDUUDRLDLDURLDRLDUUDRLDLDURLDRLDUUDRLDLDURLDRLDUUDRLDLDURLD","verdict":{"status":"FAIL","reason":"limit","trace":[[1,4]]}},{"task":{"id":"maze-6","seed":6,"board":[".....","....S",".#.G.","##.#.","...#."],"start":[1,4],"goal":[2,3],"maxMoves":20},"attempt":2,"samplingSeed":6056,"output":"UDDRRRDDRRRCCCCCCCCCCDDDDDDDDDDDDDDDCCCCCCCCCCCCCCDDDDDDDDDCCCCCCCCCCCCCCDDDDDDDDDCCCCCCCCCCCCCCDDDDDDDDDDDCCCCCCCCCCCCCCDDDDDDDDDDDDDD","verdict":{"status":"FAIL","reason":"format","trace":[[1,4]]}},{"task":{"id":"maze-6","seed":6,"board":[".....","....S",".#.G.","##.#.","...#."],"start":[1,4],"goal":[2,3],"maxMoves":20},"attempt":3,"samplingSeed":6057,"output":"UDRLRUDRLRUDRLRUDRLRUDRLRUDRLRUDRLRUDRLRUDRLRUDRLRUDRLRUDRLRUDRLRUDRLRUDRLRUDRLR","verdict":{"status":"FAIL","reason":"limit","trace":[[1,4]]}},{"task":{"id":"maze-7","seed":7,"board":[".S...","#...#","...#.","G....",".##.."],"start":[0,1],"goal":[3,0],"maxMoves":20},"attempt":1,"samplingSeed":7064,"output":"UDLRG","verdict":{"status":"FAIL","reason":"format","trace":[[0,1]]}},{"task":{"id":"maze-7","seed":7,"board":[".S...","#...#","...#.","G....",".##.."],"start":[0,1],"goal":[3,0],"maxMoves":20},"attempt":2,"samplingSeed":7065,"output":"RRRRRR\nDDDDD\nUUUUU\n##....","verdict":{"status":"FAIL","reason":"format","trace":[[0,1]]}},{"task":{"id":"maze-7","seed":7,"board":[".S...","#...#","...#.","G....",".##.."],"start":[0,1],"goal":[3,0],"maxMoves":20},"attempt":3,"samplingSeed":7066,"output":"UDRRRDDRDUUDUDUUDLUUDULLLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLDLD","verdict":{"status":"FAIL","reason":"limit","trace":[[0,1]]}},{"task":{"id":"maze-8","seed":8,"board":["..S..","...#.","..#.#","G.#..",".##.#"],"start":[0,2],"goal":[3,0],"maxMoves":20},"attempt":1,"samplingSeed":8073,"output":"UDDRRL..RRLDD.##.#.##.##.##.##.##.##.##.##.##.##.##.##.##.##.##.##.##.##.","verdict":{"status":"FAIL","reason":"format","trace":[[0,2]]}},{"task":{"id":"maze-8","seed":8,"board":["..S..","...#.","..#.#","G.#..",".##.#"],"start":[0,2],"goal":[3,0],"maxMoves":20},"attempt":2,"samplingSeed":8074,"output":"UUDRDUUDRLDDRDUUDRLDDRDUUDRLDDRDUUDRLDDRDUUDRLDDRDUUDRLDDRDUUDRLDDRDUUDRLDDRDUUDRLDDRDUUDRLDDRDUUDRLDDRDU","verdict":{"status":"FAIL","reason":"limit","trace":[[0,2]]}},{"task":{"id":"maze-8","seed":8,"board":["..S..","...#.","..#.#","G.#..",".##.#"],"start":[0,2],"goal":[3,0],"maxMoves":20},"attempt":3,"samplingSeed":8075,"output":"RDDDDDDDDDDDDDDDDDDDDDDDDDRLRRDDDDDDDDDDDDDDDDDDDDDDDRLRRDDDDDDDDDDDDDDDDDDDDDDDRLRRRDDDDDDDDDDDDDDDD","verdict":{"status":"FAIL","reason":"limit","trace":[[0,2]]}},{"task":{"id":"maze-9","seed":9,"board":[".#...","....G",".....",".....",".##S."],"start":[4,3],"goal":[1,4],"maxMoves":20},"attempt":1,"samplingSeed":9082,"output":"UDLRG.","verdict":{"status":"FAIL","reason":"format","trace":[[4,3]]}},{"task":{"id":"maze-9","seed":9,"board":[".#...","....G",".....",".....",".##S."],"start":[4,3],"goal":[1,4],"maxMoves":20},"attempt":2,"samplingSeed":9083,"output":"UDLRG.","verdict":{"status":"FAIL","reason":"format","trace":[[4,3]]}},{"task":{"id":"maze-9","seed":9,"board":[".#...","....G",".....",".....",".##S."],"start":[4,3],"goal":[1,4],"maxMoves":20},"attempt":3,"samplingSeed":9084,"output":"UDLRGG.","verdict":{"status":"FAIL","reason":"format","trace":[[4,3]]}},{"task":{"id":"maze-10","seed":10,"board":[".G##.","...#.",".S...","##...","....."],"start":[2,1],"goal":[0,1],"maxMoves":20},"attempt":1,"samplingSeed":10091,"output":"UDLRRDRRUDLRRDRRDRUUDLRRDRRDRUUDRLRRDRRDRUUDLRRDRRDRUUDRLRRDRRDRUUDLRRDRRDRUUD","verdict":{"status":"FAIL","reason":"limit","trace":[[2,1]]}},{"task":{"id":"maze-10","seed":10,"board":[".G##.","...#.",".S...","##...","....."],"start":[2,1],"goal":[0,1],"maxMoves":20},"attempt":2,"samplingSeed":10092,"output":"GUDUDUDUDUDU##...#.","verdict":{"status":"FAIL","reason":"format","trace":[[2,1]]}},{"task":{"id":"maze-10","seed":10,"board":[".G##.","...#.",".S...","##...","....."],"start":[2,1],"goal":[0,1],"maxMoves":20},"attempt":3,"samplingSeed":10093,"output":"UULDRLRLDRLRLRLRLDUUULLLRLRLRLRLRLUULLULLRLRLRLRLRLUULLDLLRLRLRLRLDUULLULLRLRLRLRLRLDUULLDLLRLRLRLRL","verdict":{"status":"FAIL","reason":"limit","trace":[[2,1]]}}],"summary":{"tasks":10,"mixedTasks":0,"attempts":30,"pass":0,"fail":30,"errors":0,"passRate":0}}</script>
+<script>const byId = (id) => document.getElementById(id);
+const { source, model, records, summary } = JSON.parse(byId("lab-data").textContent);
+const board = byId("board");
+const select = byId("attempt");
+const slider = byId("step");
+const reasons = {
+  goal: "Đường đi hợp lệ và kết thúc ở đích.",
+  format: "Đầu ra phải là một chuỗi ký tự U, D, L, R viết hoa, liền nhau.",
+  limit: "Đường đi vượt số bước tối đa.",
+  wall: "Đường đi đâm vào tường.",
+  outside: "Đường đi vượt ra ngoài bản đồ.",
+  unfinished: "Đường đi chưa kết thúc ở đích.",
+};
+
+byId("source").textContent = source === "demo"
+  ? "Ca kiểm thử verifier bằng lời giải tham chiếu và đường đi sai."
+  : `${model} · Kết quả chạy thực tế`;
+const counters = [
+  ["Bản đồ", summary.tasks], ["Lượt", summary.attempts],
+  ["PASS", summary.pass], ["FAIL", summary.fail],
+];
+if (summary.errors) counters.push(["Lỗi gọi model", summary.errors]);
+for (const [label, count] of counters) {
+  const container = document.createElement("div");
+  const term = document.createElement("dt");
+  const value = document.createElement("dd");
+  term.textContent = label;
+  value.textContent = count;
+  container.append(term, value);
+  byId("metrics").append(container);
+}
+
+records.forEach(({ task, attempt, verdict }, index) => {
+  const option = document.createElement("option");
+  option.value = index;
+  option.textContent = `${task.id} · Lượt ${attempt} · ${verdict?.status ?? "ERROR"}`;
+  select.append(option);
+});
+
+function drawBoard() {
+  const { task, verdict } = records[Number(select.value)];
+  const step = Number(slider.value);
+  const trace = verdict?.trace ?? [task.start];
+  const current = trace[Math.min(step, trace.length - 1)];
+  const trail = new Set(trace.slice(0, step + 1).map((point) => point.join(",")));
+  const blocked = verdict?.step === step ? verdict.blocked.join(",") : null;
+  byId("step-number").textContent = `${step}/${slider.max}`;
+  board.replaceChildren();
+  board.setAttribute("aria-label", `${task.id}. Vị trí hiện tại hàng ${current[0] + 1}, cột ${current[1] + 1}. Bước ${step}.`);
+  task.board.forEach((row, y) => {
+    [...row].forEach((symbol, x) => {
+      const point = `${y},${x}`;
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      if (symbol === "S") cell.classList.add("start");
+      if (symbol === "G") cell.classList.add("goal");
+      if (symbol === "#") cell.classList.add("wall");
+      if (symbol === "." && trail.has(point)) cell.classList.add("trail");
+      if (point === current.join(",")) cell.classList.add("current");
+      if (point === blocked) cell.classList.add("blocked");
+      cell.textContent = point === blocked ? "×" : ["S", "G"].includes(symbol) ? symbol : "";
+      board.append(cell);
+    });
+  });
+}
+
+function showAttempt() {
+  const { verdict, output, error } = records[Number(select.value)];
+  const status = verdict?.status ?? "ERROR";
+  byId("status").textContent = status;
+  byId("status").className = status.toLowerCase();
+  byId("reason").textContent = verdict
+    ? [reasons[verdict.reason], verdict.step && `Bước ${verdict.step}.`].filter(Boolean).join(" ")
+    : error;
+  byId("output").textContent = output || "∅";
+  slider.max = verdict?.step ?? ((verdict?.trace.length ?? 1) - 1);
+  slider.value = slider.max;
+  slider.disabled = slider.max === "0";
+  drawBoard();
+}
+
+select.addEventListener("change", showAttempt);
+slider.addEventListener("input", drawBoard);
+showAttempt();
+</script>
+</body>
+</html>
