@@ -1,8 +1,5 @@
 # Lab 19 · Mê cung 5×5
 
-- **Họ và tên** — Hồ Anh Dũng
-- **MSSV** — 2A202603613
-
 Mô hình nhận một mê cung văn bản rồi tự sinh chuỗi lệnh `U`, `D`, `L`, `R` hoặc chọn một trong ba đường cho trước. Verifier phát lại từng bước, kiểm tra biên và tường, rồi chấm `PASS` nếu chuỗi tối đa 20 bước kết thúc tại đích. Mỗi seed tạo lại cùng một bản đồ. Thuật toán tìm kiếm theo chiều rộng kiểm tra bản đồ có lời giải và tạo đường hợp lệ cho bài chọn đường.
 
 ## Chạy thử giao diện
